@@ -589,6 +589,23 @@
                 }
             }
         });
+
+        const toggleBtn = document.querySelector('#navbar-container .menu-toggle');
+        const navMenu = document.getElementById('navMenu');
+        if (toggleBtn && navMenu) {
+            toggleBtn.addEventListener('click', () => {
+                const isOpen = navMenu.classList.toggle('open');
+                toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            // 手機版點擊錨點連結（如 #intro）後自動收合選單
+            navMenu.querySelectorAll('.menu-item').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.classList.remove('open');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
     });
 </script>
 
