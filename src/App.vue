@@ -7,9 +7,9 @@
         </div>
 
         <!-- 頂部導覽列或歡迎詞 -->
-        <header v-if="userName" class="app-header">
+        <!-- <header v-if="userName" class="app-header">
             <span class="welcome-text">歡迎, <b>{{ userName }}</b></span>
-        </header>
+        </header> -->
 
         <!-- 主畫面元件：等身分準備完成後再掛載並傳入 userId -->
         <main class="app-content">

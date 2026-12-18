@@ -16,6 +16,14 @@ export default defineConfig({
   build: {
       rollupOptions: {
           input: {
+              demo: resolve(import.meta.dirname, 'demo.html'),
+              privacy: resolve(import.meta.dirname, 'privacy.html'),
+              about: resolve(import.meta.dirname, 'about.html'),
+              tutorial: resolve(import.meta.dirname, 'tutorial.html'),
+              terms: resolve(import.meta.dirname, 'terms.html'),
+              usage: resolve(import.meta.dirname, 'usage.html'),
+              nav: resolve(import.meta.dirname, 'nav.html'),
+              index: resolve(import.meta.dirname, 'index.html'),
               main: resolve(import.meta.dirname, 'manager.html'),
               order: resolve(import.meta.dirname, 'order.html')
           }

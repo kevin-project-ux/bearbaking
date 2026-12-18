@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LINE 團購管理系統互動 Demo，體驗商品建立、上下架切換、模擬下單與訂單紀錄。">
+<title>烘焙系統 Demo - LINE團購管理系統</title>
+<link rel="canonical" href="https://www.haolongbin9.site/demo.html"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="custom.css">
+<style>
+.demo-body {
+    margin: 0;
+    font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #334155;
+}
+.demo-top {
+    max-width: 920px;
+    margin: 24px auto 0;
+    padding: 0 16px;
+}
+.demo-banner {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+.demo-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+.demo-sub {
+    font-size: 0.84rem;
+    color: #64748b;
+}
+.demo-badge {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.demo-tabs {
+    max-width: 920px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.demo-tab {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.demo-tab.active {
+    background: #ea580c;
+    color: #ffffff;
+    border-color: #ea580c;
+}
+.demo-container {
+    max-width: 920px;
+    margin: 16px auto 56px;
+    padding: 0 16px;
+}
+.demo-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+.demo-card h3 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+.demo-input,
+.demo-select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin: 6px 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    background: #ffffff;
+    color: #0f172a;
+}
+.demo-btn {
+    border: 0;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.demo-btn-dark {
+    background: #0f172a;
+    color: #ffffff;
+}
+.demo-btn-orange {
+    background: #ea580c;
+    color: #ffffff;
+}
+.demo-btn-red {
+    background: #dc2626;
+    color: #ffffff;
+}
+.demo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.demo-item:last-child {
+    border-bottom: none;
+}
+.demo-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.demo-small {
+    color: #64748b;
+    font-size: 0.84rem;
+}
+@media (max-width: 600px) {
+    .demo-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .demo-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+<body class="demo-body">
+
+<header id="navbar-container"></header>
+
+<div class="demo-top">
+    <div class="demo-banner">
+        <div>
+            <div class="demo-title">🍞 烘焙系統 Demo</div>
+            <div class="demo-sub">本機互動體驗環境，可測試新增團購、上下架切換與模擬下單</div>
+        </div>
+        <div class="demo-badge">Sandbox Mode</div>
+    </div>
+</div>
+
+<div class="demo-tabs">
+    <button type="button" class="demo-tab active" onclick="switchTab('admin', this)">⚙️ 管理</button>
+    <button type="button" class="demo-tab" onclick="switchTab('user', this)">🛒 下單</button>
+    <button type="button" class="demo-tab" onclick="switchTab('order', this)">📦 訂單紀錄</button>
+</div>
+
+<div class="demo-container">
+    <div id="adminPage">
+        <div class="demo-card">
+            <h3>新增團購</h3>
+            <input id="prdName" class="demo-input" placeholder="商品名稱（例如：芋頭生乳捲）">
+            <input id="prdPrice" type="number" min="1" class="demo-input" placeholder="價格（元）">
+            <button type="button" class="demo-btn demo-btn-orange" onclick="addProduct()">新增團購</button>
+        </div>
+
+        <div class="demo-card">
+            <h3>商品管理</h3>
+            <div id="productList"></div>
+        </div>
+    </div>
+
+    <div id="userPage" style="display:none;">
+        <div class="demo-card">
+            <h3>🛒 商品下單</h3>
+            <label class="demo-small" for="selectProduct">選擇品項</label>
+            <select id="selectProduct" class="demo-select"></select>
+            <label class="demo-small" for="qty">購買數量</label>
+            <input id="qty" type="number" min="1" value="1" class="demo-input">
+            <button type="button" class="demo-btn demo-btn-dark" onclick="addCart()">加入購物車</button>
+        </div>
+
+        <div class="demo-card">
+            <h3>購物車</h3>
+            <div id="cartList"></div>
+            <div style="margin-top:12px;">
+                <button type="button" class="demo-btn demo-btn-orange" onclick="checkout()">模擬結帳</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderPage" style="display:none;">
+        <div class="demo-card">
+            <h3>📦 下單紀錄</h3>
+            <div id="orderList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let products = [
+    { id: 1, name: "奶油餐包", price: 50, active: true },
+    { id: 2, name: "可可蛋糕", price: 80, active: true }
+];
+let cart = [];
+let orders = [];
+let nextId = 3;
+
+renderAll();
+
+function switchTab(type, btnEl) {
+    document.querySelectorAll(".demo-tab").forEach(x => x.classList.remove("active"));
+    adminPage.style.display = "none";
+    userPage.style.display = "none";
+    orderPage.style.display = "none";
+
+    if (type === "admin") adminPage.style.display = "block";
+    if (type === "user") userPage.style.display = "block";
+    if (type === "order") {
+        orderPage.style.display = "block";
+        renderOrders();
+    }
+    if (btnEl) btnEl.classList.add("active");
+}
+
+function addProduct() {
+    const nameEl = document.getElementById("prdName");
+    const priceEl = document.getElementById("prdPrice");
+    const name = nameEl.value.trim();
+    const price = Number(priceEl.value);
+    if (!name || !price || price <= 0) return;
+
+    products.push({ id: nextId++, name, price, active: true });
+    nameEl.value = "";
+    priceEl.value = "";
+    renderAll();
+}
+
+function renderProducts() {
+    let html = "";
+    products.forEach(p => {
+        html += `
+        <div class="demo-item">
+            <div>
+                <strong>${p.name}</strong> <span class="demo-small">$${p.price}</span>
+                <div class="demo-small">${p.active ? "🟢 開放中" : "🔴 已停用"}</div>
+            </div>
+            <div class="demo-actions">
+                <button type="button" class="demo-btn demo-btn-dark" onclick="toggleProduct(${p.id})">
+                    ${p.active ? "停用" : "啟用"}
+                </button>
+                <button type="button" class="demo-btn demo-btn-red" onclick="deleteProduct(${p.id})">
+                    刪除
+                </button>
+            </div>
+        </div>`;
+    });
+    document.getElementById("productList").innerHTML = html || "<div class='demo-small'>尚無商品</div>";
+}
+
+function toggleProduct(id) {
+    const p = products.find(x => x.id === id);
+    if (p) p.active = !p.active;
+    renderAll();
+}
+
+function deleteProduct(id) {
+    Swal.fire({
+        title: "刪除團購？",
+        text: "刪除後 Demo 商品會消失",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "刪除",
+        cancelButtonText: "取消",
+        confirmButtonColor: "#dc2626"
+    }).then(result => {
+        if (result.isConfirmed) {
+            products = products.filter(x => x.id !== id);
+            renderAll();
+            Swal.fire({ icon: "success", title: "已刪除", timer: 1000, showConfirmButton: false });
+        }
+    });
+}
+
+function renderSelect() {
+    const select = document.getElementById("selectProduct");
+    const activeProducts = products.filter(x => x.active);
+    select.innerHTML = activeProducts.map(p => `<option value="${p.id}">${p.name}（$${p.price}）</option>`).join("");
+}
+
+function addCart() {
+    const id = document.getElementById("selectProduct").value;
+    const qty = Math.max(1, parseInt(document.getElementById("qty").value, 10) || 1);
+    const product = products.find(x => String(x.id) === String(id));
+    if (!product) return;
+
+    cart.push({ name: product.name, qty, total: product.price * qty });
+    renderCart();
+}
+
+function renderCart() {
+    const html = cart.map(item => `
+        <div class="demo-item">
+            <div>${item.name} × ${item.qty}</div>
+            <strong>$${item.total}</strong>
+        </div>
+    `).join("");
+    document.getElementById("cartList").innerHTML = html || "<div class='demo-small'>購物車空白</div>";
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        Swal.fire({ icon: "warning", title: "購物車是空的" });
+        return;
+    }
+    orders.push({
+        time: new Date().toLocaleString(),
+        items: [...cart],
+        total: cart.reduce((sum, item) => sum + item.total, 0)
+    });
+    cart = [];
+    renderCart();
+    renderOrders();
+    Swal.fire({ icon: "success", title: "模擬結帳成功", text: "請到「訂單紀錄」查看！" });
+}
+
+function renderOrders() {
+    const html = orders.map((order, idx) => `
+        <div class="demo-card" style="background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>訂單 #${idx + 1}</strong>
+                <span class="demo-small">${order.time}</span>
+            </div>
+            <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0;">
+            ${order.items.map(item => `
+                <div class="demo-item" style="padding:6px 0;">
+                    <span>${item.name} × ${item.qty}</span>
+                    <strong>$${item.total}</strong>
+                </div>
+            `).join("")}
+            <div style="margin-top:10px;text-align:right;">
+                <strong>總金額：$${order.total}</strong>
+            </div>
+        </div>
+    `).join("");
+    document.getElementById("orderList").innerHTML = html || "<div class='demo-small'>尚無訂單</div>";
+}
+
+function renderAll() {
+    renderProducts();
+    renderSelect();
+    renderCart();
+    renderOrders();
+}
+</script>
+
+<script>
+fetch('nav.html')
+.then(response => response.text())
+.then(data => {
+    document.getElementById('navbar-container').innerHTML = data;
+    let currentPath = window.location.pathname;
+    let filename = currentPath.substring(currentPath.lastIndexOf('/') + 1);
+    if (filename === "" || filename === "/") filename = "index.html";
+    document.querySelectorAll('#navbar-container .menu-item').forEach(item => {
+        if (item.getAttribute('data-page') === filename) {
+            item.classList.add('active');
+        }
+    });
+});
+</script>
+</body>
+</html>
